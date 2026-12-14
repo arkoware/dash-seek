@@ -143,5 +143,8 @@ you are on.
 
 ## Licence
 
+Copyright © 2026 arkoware
+
 Dash Seek is free software, released under the
-[GNU General Public License, version 3 or later](LICENSE).
+[GNU General Public License, version 3 or later](LICENSE). It comes with no
+warranty.
