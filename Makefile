@@ -1,4 +1,4 @@
-UUID := dash-seek@dash-seek.local
+UUID := dash-seek@arkoware.github.io
 DEST := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 SOURCES := metadata.json extension.js prefs.js stylesheet.css
 BUILD := build
@@ -18,6 +18,7 @@ install: schemas
 	mkdir -p "$(DEST)/lib" "$(DEST)/schemas"
 	cp $(SOURCES) "$(DEST)/"
 	cp lib/*.js "$(DEST)/lib/"
+	cp LICENSE "$(DEST)/"
 	cp schemas/*.xml schemas/gschemas.compiled "$(DEST)/schemas/"
 	@echo "Installed to $(DEST)"
 	@echo "Log out and back in (Wayland cannot reload the shell), then run: make enable"
@@ -36,7 +37,7 @@ prefs:
 
 pack: schemas
 	mkdir -p $(BUILD)
-	gnome-extensions pack --force --out-dir=$(BUILD) --extra-source=lib .
+	gnome-extensions pack --force --out-dir=$(BUILD) --extra-source=lib --extra-source=LICENSE .
 
 clean:
 	rm -rf $(BUILD) schemas/gschemas.compiled

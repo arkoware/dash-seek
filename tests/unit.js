@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Run with: gjs -m tests/unit.js
 // Covers the pure-JavaScript parts: matching and the calculator.
 
