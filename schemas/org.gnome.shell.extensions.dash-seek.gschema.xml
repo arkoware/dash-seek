@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="dash-seek">
+  <schema id="org.gnome.shell.extensions.dash-seek" path="/org/gnome/shell/extensions/dash-seek/">
+
+    <!-- Shortcuts -->
+    <key name="shortcut-toggle" type="as">
+      <default><![CDATA[['<Control><Alt>space']]]></default>
+      <summary>Shortcut that opens and closes the launcher</summary>
+    </key>
+    <key name="shortcut-toggle-secondary" type="as">
+      <default>[]</default>
+      <summary>Second shortcut that opens and closes the launcher</summary>
+    </key>
+
+    <!-- Behaviour -->
+    <key name="monitor-mode" type="i">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Where the launcher appears</summary>
+      <description>0: monitor with the focused window, 1: monitor with the pointer, 2: primary monitor.</description>
+    </key>
+    <key name="escape-clears-first" type="b">
+      <default>false</default>
+      <summary>Escape clears the text before closing</summary>
+    </key>
+    <key name="show-suggestions" type="b">
+      <default>true</default>
+      <summary>Show frequently used apps before typing</summary>
+    </key>
+    <key name="show-panel-indicator" type="b">
+      <default>false</default>
+      <summary>Show a search button in the top bar</summary>
+    </key>
+    <key name="learn-from-usage" type="b">
+      <default>true</default>
+      <summary>Rank results you pick often higher</summary>
+    </key>
+    <key name="history-reset" type="i">
+      <default>0</default>
+      <summary>Changed by the preferences window to clear the pick history</summary>
+    </key>
+
+    <!-- Appearance -->
+    <key name="color-scheme" type="i">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Colour scheme</summary>
+      <description>0: follow the shell, 1: dark, 2: light.</description>
+    </key>
+    <key name="use-custom-background" type="b">
+      <default>false</default>
+      <summary>Use a custom panel colour</summary>
+    </key>
+    <key name="background-color" type="s">
+      <default>'rgb(34,34,38)'</default>
+      <summary>Custom panel colour</summary>
+    </key>
+    <key name="panel-opacity" type="d">
+      <range min="0.3" max="1.0"/>
+      <default>0.9</default>
+      <summary>Panel opacity</summary>
+    </key>
+    <key name="show-border" type="b">
+      <default>true</default>
+      <summary>Draw a thin border around the panel</summary>
+    </key>
+    <key name="corner-radius" type="i">
+      <range min="0" max="32"/>
+      <default>18</default>
+      <summary>Corner radius in pixels</summary>
+    </key>
+    <key name="width" type="i">
+      <range min="420" max="1200"/>
+      <default>680</default>
+      <summary>Panel width in pixels</summary>
+    </key>
+    <key name="vertical-position" type="i">
+      <range min="5" max="60"/>
+      <default>22</default>
+      <summary>Distance from the top of the monitor, in percent</summary>
+    </key>
+    <key name="max-rows" type="i">
+      <range min="3" max="14"/>
+      <default>8</default>
+      <summary>Rows visible before the list scrolls</summary>
+    </key>
+    <key name="density" type="i">
+      <range min="0" max="1"/>
+      <default>0</default>
+      <summary>Row density</summary>
+      <description>0: comfortable, 1: compact.</description>
+    </key>
+    <key name="entry-font-size" type="i">
+      <range min="11" max="26"/>
+      <default>15</default>
+      <summary>Text size of the search field, in points</summary>
+    </key>
+    <key name="show-quick-keys" type="b">
+      <default>true</default>
+      <summary>Show Alt+number hints on the first nine rows</summary>
+    </key>
+    <key name="show-footer" type="b">
+      <default>true</default>
+      <summary>Show the bar with key hints</summary>
+    </key>
+    <key name="backdrop-mode" type="i">
+      <range min="0" max="2"/>
+      <default>2</default>
+      <summary>What happens to the screen behind the launcher</summary>
+      <description>0: nothing, 1: dim, 2: blur and dim.</description>
+    </key>
+    <key name="backdrop-dim" type="d">
+      <range min="0.0" max="0.8"/>
+      <default>0.28</default>
+      <summary>How much the screen behind is darkened</summary>
+    </key>
+    <key name="blur-radius" type="i">
+      <range min="4" max="100"/>
+      <default>36</default>
+      <summary>Blur radius in pixels</summary>
+    </key>
+    <key name="animations" type="b">
+      <default>true</default>
+      <summary>Animate opening and closing</summary>
+    </key>
+    <key name="animation-duration" type="i">
+      <range min="0" max="500"/>
+      <default>140</default>
+      <summary>Animation duration in milliseconds</summary>
+    </key>
+
+    <!-- Search sources -->
+    <key name="max-local-results" type="i">
+      <range min="3" max="20"/>
+      <default>8</default>
+      <summary>Most apps, windows and actions shown for a query</summary>
+    </key>
+    <key name="provider-windows" type="b">
+      <default>true</default>
+      <summary>Find open windows</summary>
+    </key>
+    <key name="provider-calculator" type="b">
+      <default>true</default>
+      <summary>Evaluate arithmetic</summary>
+    </key>
+    <key name="provider-system-actions" type="b">
+      <default>true</default>
+      <summary>Find system actions such as lock, log out and power off</summary>
+    </key>
+    <key name="provider-remote" type="b">
+      <default>true</default>
+      <summary>Ask the search providers enabled in GNOME Settings</summary>
+    </key>
+    <key name="remote-max-results" type="i">
+      <range min="1" max="8"/>
+      <default>3</default>
+      <summary>Results shown per search provider</summary>
+    </key>
+    <key name="disabled-remote-providers" type="as">
+      <default>[]</default>
+      <summary>Search providers Dash Seek does not ask</summary>
+      <description>Desktop file ids, for example org.gnome.Characters.desktop. Does not affect the overview.</description>
+    </key>
+    <key name="prefix-filters" type="b">
+      <default>true</default>
+      <summary>Narrow the search with a prefix</summary>
+      <description>"a " apps, "w " windows, "f " files, "=" calculator.</description>
+    </key>
+    <key name="provider-clipboard" type="b">
+      <default>true</default>
+      <summary>Keep a text clipboard history, reached with "c "</summary>
+    </key>
+    <key name="clipboard-history-size" type="i">
+      <range min="5" max="100"/>
+      <default>30</default>
+      <summary>Clipboard entries kept</summary>
+    </key>
+    <key name="clipboard-reset" type="i">
+      <default>0</default>
+      <summary>Changed by the preferences window to clear the clipboard history</summary>
+    </key>
+    <key name="provider-web" type="b">
+      <default>true</default>
+      <summary>Offer to search the web</summary>
+    </key>
+    <key name="web-search-url" type="s">
+      <default>'https://duckduckgo.com/?q=%s'</default>
+      <summary>Web search address; %s is replaced by the query</summary>
+    </key>
+    <key name="provider-commands" type="b">
+      <default>true</default>
+      <summary>Run a command when the query starts with &gt;</summary>
+    </key>
+  </schema>
+</schemalist>

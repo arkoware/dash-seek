@@ -1,0 +1,9 @@
+{
+  "name": "Dash Seek",
+  "description": "A fast, keyboard-first launcher: apps, windows, calculator, system actions and GNOME search providers in one floating panel. It draws its own interface and never takes over the overview's search.",
+  "uuid": "dash-seek@dash-seek.local",
+  "shell-version": ["51"],
+  "settings-schema": "org.gnome.shell.extensions.dash-seek",
+  "gettext-domain": "dash-seek",
+  "version-name": "1.0.0"
+}
