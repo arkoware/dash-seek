@@ -76,6 +76,107 @@ function colorRow(settings, key, title) {
     return row;
 }
 
+// Applications that can open a project folder: code editors and IDEs.
+function listEditors() {
+    const editors = [];
+    for (const info of Gio.AppInfo.get_all()) {
+        const id = info.get_id() ?? '';
+        if (!info.should_show() || !id)
+            continue;
+        const categories = (info.get_categories?.() ?? '').split(';');
+        const jetbrains = id.startsWith('jetbrains-') && !id.includes('toolbox');
+        if (categories.includes('IDE') || categories.includes('TextEditor') || jetbrains)
+            editors.push({id, name: info.get_display_name()});
+    }
+    return editors.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// A row that picks the editor: automatic, one of the installed ones, or a
+// command typed into the row below it.
+function editorRow(settings) {
+    const editors = listEditors();
+    const saved = settings.get_string('project-editor');
+    if (saved && saved !== 'custom' && !editors.some(editor => editor.id === saved))
+        editors.push({id: saved, name: saved});
+
+    const ids = ['', ...editors.map(editor => editor.id), 'custom'];
+    const row = new Adw.ComboRow({
+        title: _('Open projects with'),
+        model: Gtk.StringList.new([
+            _('Automatic'),
+            ...editors.map(editor => editor.name),
+            _('Custom command'),
+        ]),
+    });
+    row.selected = Math.max(0, ids.indexOf(saved));
+    row.connect('notify::selected', () => {
+        const id = ids[row.selected] ?? '';
+        if (settings.get_string('project-editor') !== id)
+            settings.set_string('project-editor', id);
+    });
+    return row;
+}
+
+// One row per project folder, each with a remove button, and a row that
+// opens a folder chooser to add another.
+function addFolderRows(group, settings, window) {
+    const key = 'project-directories';
+    let rows = [];
+
+    const rebuild = () => {
+        for (const row of rows)
+            group.remove(row);
+        rows = [];
+
+        for (const path of settings.get_strv(key)) {
+            const row = new Adw.ActionRow({title: path, title_selectable: true});
+            const remove = new Gtk.Button({
+                icon_name: 'user-trash-symbolic',
+                valign: Gtk.Align.CENTER,
+                tooltip_text: _('Remove this folder'),
+            });
+            remove.add_css_class('flat');
+            remove.connect('clicked', () => {
+                settings.set_strv(key, settings.get_strv(key).filter(p => p !== path));
+            });
+            row.add_suffix(remove);
+            group.add(row);
+            rows.push(row);
+        }
+
+        const addRow = new Adw.ActionRow({
+            title: _('Add a folder…'),
+            subtitle: _('Folders that do not exist are skipped'),
+            activatable: true,
+        });
+        addRow.add_suffix(new Gtk.Image({icon_name: 'list-add-symbolic'}));
+        addRow.connect('activated', () => {
+            const dialog = new Gtk.FileDialog({title: _('Project folder'), modal: true});
+            dialog.select_folder(window, null, (source, result) => {
+                let path = null;
+                try {
+                    path = source.select_folder_finish(result)?.get_path();
+                } catch {
+                    // dismissed
+                }
+                if (!path)
+                    return;
+                const home = GLib.get_home_dir();
+                if (path.startsWith(`${home}/`))
+                    path = `~${path.slice(home.length)}`;
+                const current = settings.get_strv(key);
+                if (!current.includes(path))
+                    settings.set_strv(key, [...current, path]);
+            });
+        });
+        group.add(addRow);
+        rows.push(addRow);
+    };
+
+    settings.connect(`changed::${key}`, rebuild);
+    rebuild();
+}
+
 // The search providers installed on this system, read the same way the shell
 // does: *.ini files in gnome-shell/search-providers of every data directory.
 function listSearchProviders() {
@@ -231,6 +332,7 @@ export default class DashSeekPreferences extends ExtensionPreferences {
         window.add(this._generalPage(settings, window));
         window.add(this._appearancePage(settings));
         window.add(this._searchPage(settings, window));
+        window.add(this._toolsPage(settings, window));
     }
 
     _generalPage(settings) {
@@ -275,6 +377,9 @@ export default class DashSeekPreferences extends ExtensionPreferences {
             [_('> command'), _('Run a command')],
             [_('a , w , f  followed by a space'), _('Search only apps, windows or files')],
             [_('c  followed by a space'), _('Clipboard history; Ctrl + Enter pastes')],
+            [_('p  followed by a space'), _('Projects; Ctrl + Enter opens a terminal there')],
+            [_('k  followed by a space'), _('End a process; Ctrl + Enter force-kills')],
+            [_('s  followed by a space'), _('SSH hosts')],
             [_('= expression'), _('Calculator only')],
         ])
             keys.add(new Adw.ActionRow({title, subtitle}));
@@ -347,6 +452,85 @@ export default class DashSeekPreferences extends ExtensionPreferences {
         motion.add(spinRow(settings, 'animation-duration', _('Duration'),
             _('Milliseconds'), {lower: 0, upper: 500, step: 10}));
         page.add(motion);
+
+        return page;
+    }
+
+    _toolsPage(settings, window) {
+        const page = new Adw.PreferencesPage({
+            title: _('Tools'),
+            icon_name: 'applications-utilities-symbolic',
+        });
+
+        const projects = new Adw.PreferencesGroup({
+            title: _('Projects'),
+            description: _('Folders that contain .git. Type “p ” to list them; Enter opens the editor, Ctrl + Enter a terminal in the folder.'),
+        });
+        const projectsSwitch = switchRow(settings, 'provider-projects',
+            _('Find projects'), '');
+        projects.add(projectsSwitch);
+        const projectRows = [
+            switchRow(settings, 'projects-in-search',
+                _('Show in normal results'),
+                _('Without the “p ” prefix too')),
+            editorRow(settings),
+            spinRow(settings, 'project-depth', _('Search depth'),
+                _('Levels below each project folder'), {lower: 1, upper: 5, step: 1}),
+        ];
+        for (const row of projectRows) {
+            settings.bind('provider-projects', row, 'sensitive',
+                Gio.SettingsBindFlags.GET);
+            projects.add(row);
+        }
+
+        // Only meaningful while "Custom command" is the chosen editor.
+        const commandRow = entryRow(settings, 'project-editor-command',
+            _('Custom command (%s is the folder)'));
+        const syncCommandRow = () => {
+            commandRow.sensitive = settings.get_boolean('provider-projects') &&
+                settings.get_string('project-editor') === 'custom';
+        };
+        settings.connect('changed::project-editor', syncCommandRow);
+        settings.connect('changed::provider-projects', syncCommandRow);
+        syncCommandRow();
+        projects.add(commandRow);
+        page.add(projects);
+
+        const folders = new Adw.PreferencesGroup({title: _('Project folders')});
+        addFolderRows(folders, settings, window);
+        settings.bind('provider-projects', folders, 'sensitive',
+            Gio.SettingsBindFlags.GET);
+        page.add(folders);
+
+        const processes = new Adw.PreferencesGroup({
+            title: _('End a process'),
+            description: _('Type “k ” and a name. Only your own processes are listed, never the ones your session depends on.'),
+        });
+        processes.add(switchRow(settings, 'provider-processes',
+            _('End processes'),
+            _('Enter asks the process to quit, Ctrl + Enter force-kills it')));
+        const confirmRow = switchRow(settings, 'process-confirm',
+            _('Ask first'), _('A second Enter is needed to confirm'));
+        settings.bind('provider-processes', confirmRow, 'sensitive',
+            Gio.SettingsBindFlags.GET);
+        processes.add(confirmRow);
+        page.add(processes);
+
+        const ssh = new Adw.PreferencesGroup({
+            title: _('SSH hosts'),
+            description: _('Host names from ~/.ssh/config and the files it includes. Nothing else is read from them.'),
+        });
+        ssh.add(switchRow(settings, 'provider-ssh',
+            _('Connect to SSH hosts'),
+            _('Type “s ” to list them; Enter opens a terminal running ssh')));
+        page.add(ssh);
+
+        const terminal = new Adw.PreferencesGroup({
+            title: _('Terminal'),
+            description: _('Used for projects and SSH hosts. Leave empty to use the installed terminal, or write the command the program is added to, for example “ptyxis --” or “kgx -e”.'),
+        });
+        terminal.add(entryRow(settings, 'terminal-command', _('Terminal command')));
+        page.add(terminal);
 
         return page;
     }

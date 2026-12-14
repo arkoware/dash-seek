@@ -179,6 +179,50 @@
       <default>0</default>
       <summary>Changed by the preferences window to clear the clipboard history</summary>
     </key>
+    <key name="provider-projects" type="b">
+      <default>true</default>
+      <summary>Find project folders, reached with "p "</summary>
+    </key>
+    <key name="project-directories" type="as">
+      <default>['~/source', '~/Projects', '~/projects', '~/src', '~/code', '~/dev']</default>
+      <summary>Folders searched for projects</summary>
+      <description>A project is a folder that contains .git. Folders that do not exist are skipped.</description>
+    </key>
+    <key name="project-depth" type="i">
+      <range min="1" max="5"/>
+      <default>3</default>
+      <summary>How many levels below a project folder are searched</summary>
+    </key>
+    <key name="projects-in-search" type="b">
+      <default>true</default>
+      <summary>Show projects in the normal results too</summary>
+    </key>
+    <key name="project-editor" type="s">
+      <default>''</default>
+      <summary>Application that opens a project</summary>
+      <description>A desktop file id, "custom" to use project-editor-command, or empty to pick an installed editor.</description>
+    </key>
+    <key name="project-editor-command" type="s">
+      <default>'code %s'</default>
+      <summary>Command that opens a project; %s is replaced by its folder</summary>
+    </key>
+    <key name="terminal-command" type="s">
+      <default>''</default>
+      <summary>Terminal command that the program to run is appended to</summary>
+      <description>For example "ptyxis --" or "kgx -e". Empty picks an installed terminal.</description>
+    </key>
+    <key name="provider-processes" type="b">
+      <default>true</default>
+      <summary>End your own processes, reached with "k "</summary>
+    </key>
+    <key name="process-confirm" type="b">
+      <default>true</default>
+      <summary>Ask for a second Enter before ending a process</summary>
+    </key>
+    <key name="provider-ssh" type="b">
+      <default>true</default>
+      <summary>Connect to hosts from ~/.ssh/config, reached with "s "</summary>
+    </key>
     <key name="provider-web" type="b">
       <default>true</default>
       <summary>Offer to search the web</summary>

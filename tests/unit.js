@@ -5,6 +5,10 @@
 
 import {normalize, matchScore, scoreFields} from '../lib/fuzzy.js';
 import {evaluate, formatNumber} from '../lib/calculator.js';
+import {
+    displayPath, expandHome, fillTemplate, formatMemory, parseCmdline,
+    parseProcStatus, parseSshConfig, processName, validHost,
+} from '../lib/parsers.js';
 
 let failures = 0;
 let count = 0;
@@ -105,6 +109,55 @@ check('calc ignores huge input', calc('1+'.repeat(200) + '1') === null);
 check('format integer', formatNumber(1234567) === '1234567');
 check('format negative zero', formatNumber(-0) === '0');
 check('format large', formatNumber(1e21).includes('e+21'));
+
+// ---- paths
+check('expandHome tilde', expandHome('~/source', '/home/u') === '/home/u/source');
+check('expandHome bare tilde', expandHome('~', '/home/u') === '/home/u');
+check('expandHome trims slash', expandHome('/srv/code/', '/home/u') === '/srv/code');
+check('expandHome rejects relative', expandHome('source', '/home/u') === '');
+check('displayPath shortens home', displayPath('/home/u/a/b', '/home/u') === '~/a/b');
+check('displayPath leaves others', displayPath('/home/user2/a', '/home/u') === '/home/user2/a');
+
+// ---- ssh config
+const ssh = parseSshConfig([
+    'Include config.d/* "~/my hosts"',
+    '# Host commented',
+    'Host alpha beta',
+    '    HostName 10.0.0.1',
+    'host=gamma',
+    'Host *',
+    'Host *.example.com !bad web-?',
+    'Host -oProxyCommand=evil',
+    'Host alpha',
+    'Match host delta',
+].join('\n'));
+check('ssh hosts', ssh.hosts.join(',') === 'alpha,beta,gamma');
+check('ssh includes', ssh.includes.join('|') === 'config.d/*|~/my hosts');
+check('ssh empty', parseSshConfig('').hosts.length === 0);
+check('validHost plain', validHost('home-lab.local'));
+check('validHost rejects option', !validHost('-oProxyCommand=x'));
+check('validHost rejects space', !validHost('a b'));
+
+// ---- processes
+const status = parseProcStatus('Name:\tfirefox\nUmask:\t0022\nUid:\t1000\t1000\t1000\t1000\nVmRSS:\t  512000 kB\n');
+check('status name', status.name === 'firefox');
+check('status uid', status.uid === 1000);
+check('status rss', status.rssKb === 512000);
+check('status without rss', parseProcStatus('Name:\tkthreadd\nUid:\t0\t0\t0\t0\n').rssKb === 0);
+check('status garbage', parseProcStatus('nothing') === null);
+check('cmdline split', parseCmdline('/usr/bin/node\0server.js\0').join('|') === '/usr/bin/node|server.js');
+check('process name from argv', processName('gnome-text-edit', ['/usr/bin/gnome-text-editor']) === 'gnome-text-editor');
+check('process name keeps comm', processName('Web Content', ['/usr/lib64/firefox/firefox', '-contentproc']) === 'Web Content');
+check('process name no argv', processName('bash', []) === 'bash');
+check('memory kB', formatMemory(512) === '512 kB');
+check('memory MB', formatMemory(204800) === '200 MB');
+check('memory GB', formatMemory(3 * 1024 * 1024) === '3.0 GB');
+
+// ---- command templates
+check('template replaces', fillTemplate(['code', '%s'], '/a b').join('|') === 'code|/a b');
+check('template appends', fillTemplate(['zed'], '/a').join('|') === 'zed|/a');
+check('template inside argument', fillTemplate(['x', '--dir=%s'], '/a')[1] === '--dir=/a');
+check('template empty', fillTemplate([], '/a').length === 0);
 
 if (failures > 0) {
     printerr(`${failures} of ${count} checks failed`);

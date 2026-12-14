@@ -14,6 +14,10 @@ A fast, keyboard-first launcher for GNOME Shell. Press a shortcut, type, press E
   switched on in Settings → Search, each of which can be turned off for Dash Seek alone
 - **Calculator**: `12 * (3 + 4)`, `20% of 150`, `sqrt(2)`; Enter copies the result
 - **Clipboard history**: text you copied this session
+- **Projects**: git repositories under your project folders; Enter opens the
+  editor, `Ctrl+Enter` a terminal in the folder
+- **SSH hosts** from `~/.ssh/config`; Enter opens a terminal running `ssh`
+- **End a process**: find one of your own processes by name and end it
 - **Links and commands**: type an address to open it, or `> command` to run one
 - **Web search** as the last row
 
@@ -85,6 +89,9 @@ Start the query with one of these to search a single source.
 | `w ` | Open windows (`w ` alone lists them all, most recent first) |
 | `f ` | Files |
 | `c ` | Clipboard history; Enter copies, `Ctrl+Enter` pastes |
+| `p ` | Projects (`p ` alone lists them, most recently opened first); Enter opens the editor, `Ctrl+Enter` a terminal |
+| `s ` | SSH hosts; Enter connects in a terminal |
+| `k ` | Your processes, largest first; Enter ends one, `Ctrl+Enter` force-kills, both after a second Enter to confirm |
 | `=` | Calculator, for example `=5*5` |
 | `>` | Runs the rest as a command |
 
@@ -99,6 +106,9 @@ Start the query with one of these to search a single source.
 - **Search**: every source on or off, a switch per search provider, result
   counts, the web search address, and buttons to clear the pick history and the
   clipboard history
+- **Tools**: projects (folders to search, depth, which editor opens them,
+  whether they appear in normal results), ending processes (on or off, ask
+  first), SSH hosts (on or off) and the terminal command used by both
 
 ## Privacy
 
@@ -106,6 +116,10 @@ Start the query with one of these to search a single source.
   is empty after you log out. Entries a password manager marks as secret are
   skipped; a password copied by hand from a plain text file is not marked and is
   recorded like any other text. The feature can be switched off.
+- **SSH hosts**: only the host names are read from `~/.ssh/config` and the
+  files it includes. Addresses, users and keys are not read.
+- **Processes** are listed only behind the `k ` prefix, only your own, and never
+  the ones the session depends on (GNOME Shell, systemd, the session manager).
 - **Pick history** (which results you opened, used for ranking) is stored in
   `~/.local/state/dash-seek/history.json`. It can be switched off and cleared.
 - **Web search** opens your browser with the query in the address. Nothing is
@@ -135,6 +149,11 @@ extensions in. There is no helper process: the app index lives in memory.
 | `lib/fuzzy.js` | Text matching (pure JS) |
 | `lib/calculator.js` | Arithmetic evaluator (pure JS, no `eval`) |
 | `lib/clipboard.js` | In-memory text clipboard history |
+| `lib/projects.js` | Project folders: background scan, open in editor or terminal |
+| `lib/processes.js` | Listing and ending your own processes |
+| `lib/ssh.js` | SSH host names from `~/.ssh/config` |
+| `lib/terminal.js` | Opening a terminal that runs a program |
+| `lib/parsers.js` | Text parsing for the three above (pure JS) |
 | `lib/history.js` | Pick history |
 | `prefs.js` | Preferences window |
 
