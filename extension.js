@@ -14,6 +14,7 @@ import {Launcher} from './lib/launcher.js';
 import {SearchEngine} from './lib/search.js';
 
 const SHORTCUT_KEYS = ['shortcut-toggle', 'shortcut-toggle-secondary'];
+const WARM_UP_DELAY_SECONDS = 3;
 
 export default class DashSeekExtension extends Extension {
     enable() {
@@ -44,6 +45,16 @@ export default class DashSeekExtension extends Extension {
 
         Main.layoutManager.connectObject(
             'monitors-changed', () => this._launcher?.close(true), this);
+
+        // Read the app list and search providers and build the panel once the
+        // session has settled, so the first open is as quick as any other.
+        this._warmUpId = GLib.timeout_add_seconds(
+            GLib.PRIORITY_LOW, WARM_UP_DELAY_SECONDS, () => {
+                this._warmUpId = 0;
+                this._engine.prepare();
+                this._launcher.warmUp();
+                return GLib.SOURCE_REMOVE;
+            });
     }
 
     disable() {
@@ -56,6 +67,10 @@ export default class DashSeekExtension extends Extension {
         if (this._toggleId) {
             GLib.source_remove(this._toggleId);
             this._toggleId = 0;
+        }
+        if (this._warmUpId) {
+            GLib.source_remove(this._warmUpId);
+            this._warmUpId = 0;
         }
 
         this._indicator?.destroy();
