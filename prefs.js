@@ -407,8 +407,11 @@ export default class DashSeekPreferences extends ExtensionPreferences {
             Gio.SettingsBindFlags.GET);
         panel.add(custom);
         panel.add(color);
-        panel.add(spinRow(settings, 'panel-opacity', _('Opacity'),
-            _('Used when the screen behind is blurred'),
+        panel.add(spinRow(settings, 'panel-opacity', _('Background opacity'),
+            _('How solid the panel colour is; used when the screen behind is blurred'),
+            {lower: 0, upper: 1, step: 0.05, digits: 2}));
+        panel.add(spinRow(settings, 'launcher-opacity', _('Launcher opacity'),
+            _('The whole launcher, text and icons included'),
             {lower: 0.3, upper: 1, step: 0.05, digits: 2}));
         panel.add(switchRow(settings, 'show-border', _('Border'), ''));
         panel.add(spinRow(settings, 'corner-radius', _('Corner radius'), '',

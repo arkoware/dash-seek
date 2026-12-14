@@ -101,7 +101,7 @@ Start the query with one of these to search a single source.
 
 - **General**: two shortcuts, which monitor to appear on, suggestions before
   typing, an optional top bar button
-- **Appearance**: dark, light or custom colour, opacity, border, corner radius,
+- **Appearance**: dark, light or custom colour, background and whole-launcher opacity, border, corner radius,
   width, position, row density, text size, blur or dim behind the panel, animation
 - **Search**: every source on or off, a switch per search provider, result
   counts, the web search address, and buttons to clear the pick history and the
